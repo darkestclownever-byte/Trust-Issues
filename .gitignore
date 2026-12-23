@@ -1,0 +1,9 @@
+.godot/
+builds/
+*.tmp
+.import/
+.mono/
+data_*/
+android/
+.DS_Store
+__pycache__/
