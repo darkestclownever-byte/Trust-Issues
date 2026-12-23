@@ -49,15 +49,17 @@ func _build() -> void:
 	panel.add_child(v)
 	v.add_child(UITheme.make_label("SETTINGS", 34))
 
-	_music_slider = _make_slider_row(v, "MUSIC", func(f: float) -> void:
+	var music_row := _make_slider_row(v, "MUSIC", func(f: float) -> void:
 		SaveManager.set_music_volume(f)
 		_music_value.text = "%d%%" % int(f * 100.0))
-	_music_value = v.get_child(v.get_child_count() - 1).get_child(2) as Label
+	_music_slider = music_row[0] as HSlider
+	_music_value = music_row[1] as Label
 
-	_sfx_slider = _make_slider_row(v, "SFX", func(f: float) -> void:
+	var sfx_row := _make_slider_row(v, "SFX", func(f: float) -> void:
 		SaveManager.set_sfx_volume(f)
 		_sfx_value.text = "%d%%" % int(f * 100.0))
-	_sfx_value = v.get_child(v.get_child_count() - 1).get_child(1) as Label
+	_sfx_slider = sfx_row[0] as HSlider
+	_sfx_value = sfx_row[1] as Label
 
 	var shake_row := HBoxContainer.new()
 	v.add_child(shake_row)
@@ -108,7 +110,8 @@ func _build() -> void:
 	refresh()
 
 
-func _make_slider_row(parent: VBoxContainer, label_text: String, on_changed: Callable) -> HSlider:
+## Returns [slider, value_label] so callers never index into the row by position.
+func _make_slider_row(parent: VBoxContainer, label_text: String, on_changed: Callable) -> Array:
 	var row := HBoxContainer.new()
 	parent.add_child(row)
 	var lab := UITheme.make_label(label_text, 22, UITheme.COL_TEXT, HORIZONTAL_ALIGNMENT_LEFT)
@@ -124,7 +127,7 @@ func _make_slider_row(parent: VBoxContainer, label_text: String, on_changed: Cal
 	row.add_child(slider)
 	var val := UITheme.make_label("70%", 20, UITheme.COL_DIM, HORIZONTAL_ALIGNMENT_LEFT)
 	row.add_child(val)
-	return slider
+	return [slider, val]
 
 
 func refresh() -> void:
@@ -132,12 +135,15 @@ func refresh() -> void:
 		return
 	_music_slider.set_value_no_signal(SaveManager.music_volume)
 	_sfx_slider.set_value_no_signal(SaveManager.sfx_volume)
-	_music_value.text = "%d%%" % int(SaveManager.music_volume * 100.0)
-	_sfx_value.text = "%d%%" % int(SaveManager.sfx_volume * 100.0)
+	if _music_value != null:
+		_music_value.text = "%d%%" % int(SaveManager.music_volume * 100.0)
+	if _sfx_value != null:
+		_sfx_value.text = "%d%%" % int(SaveManager.sfx_volume * 100.0)
 	_shake_check.set_pressed_no_signal(SaveManager.shake_enabled)
 	_secret_button.visible = SaveManager.secret_revealed or SaveManager.all_keys_found()
 	_reset_armed = false
-	_reset_button.text = "RESET SAVE DATA"
+	if _reset_button != null:
+		_reset_button.text = "RESET SAVE DATA"
 
 
 func _process(delta: float) -> void:
