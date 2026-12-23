@@ -85,7 +85,7 @@ func play_sfx(sound_name: String) -> void:
 
 # ------------------------------------------------------------- synthesis
 func _wave_value(wave: String, phase_cycles: float, noise_state: Array) -> float:
-	var frac := phase_cycles - floor(phase_cycles)
+	var frac: float = phase_cycles - floorf(phase_cycles)
 	match wave:
 		"square":
 			return 1.0 if frac < 0.5 else -1.0
@@ -116,7 +116,7 @@ func _make_tone(freq_from: float, freq_to: float, dur: float, wave: String, vol:
 		if noise_mix > 0.0:
 			var n := _wave_value("noise", phase * 1.7, noise_state)
 			s = lerpf(s, n, noise_mix)
-		var env := minf(1.0, t * 30.0) * pow(1.0 - t, 1.4)
+		var env: float = minf(1.0, t * 30.0) * float(pow(1.0 - t, 1.4))
 		data[i] = int(clampf(128.0 + s * vol * env * 126.0, 0.0, 255.0))
 	var stream := AudioStreamWAV.new()
 	stream.format = AudioStreamWAV.FORMAT_8_BITS
@@ -139,7 +139,7 @@ func _make_melody(notes: Array, dur_each: float, wave: String, vol: float) -> Au
 		var freq := float(notes[idx])
 		phase += freq / float(SAMPLE_RATE)
 		var s := _wave_value(wave, phase, noise_state)
-		var env := minf(1.0, local * 18.0) * pow(1.0 - local, 1.1)
+		var env: float = minf(1.0, local * 18.0) * float(pow(1.0 - local, 1.1))
 		data[i] = int(clampf(128.0 + s * vol * env * 126.0, 0.0, 255.0))
 	var stream := AudioStreamWAV.new()
 	stream.format = AudioStreamWAV.FORMAT_8_BITS

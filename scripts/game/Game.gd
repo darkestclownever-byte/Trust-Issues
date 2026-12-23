@@ -156,6 +156,12 @@ func _process(delta: float) -> void:
 			_on_room_player_died(pl, Vector2(clampf(pl.global_position.x, 20.0, 1260.0), 700.0))
 
 
+func _on_pause_requested() -> void:
+	if _clear_pending or bool(hud.call("is_end_visible")):
+		return
+	set_pause(true)
+
+
 func set_pause(on: bool) -> void:
 	if _clear_pending and on:
 		return
