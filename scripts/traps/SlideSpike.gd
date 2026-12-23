@@ -4,6 +4,8 @@ extends TrapBase
 ## retracts, then has a cooldown before it can fire again.
 ## Origin: mount centre. `direction` -1 = shoots left, +1 = right.
 
+var ext_len: float = 78.0    ## how far the blade shoots (extra_params "ext_len")
+
 var _state: int = 0          ## 0 idle, 1 extended, 2 retracting, 3 cooldown
 var _len: float = 6.0
 var _timer: float = 0.0
@@ -18,6 +20,8 @@ func _ready() -> void:
 		duration = 0.85
 	if distance == 64.0:
 		distance = 70.0
+	if extra_params.has("ext_len"):
+		ext_len = float(extra_params["ext_len"])
 	_hazard = make_area(rect_shape(Vector2(8, 18)), Vector2(direction * 4.0, 6.0), "Hazard")
 	_hazard.body_entered.connect(_on_hazard_body)
 	add_child(_hazard)
@@ -62,7 +66,7 @@ func _trap_tick(delta: float) -> void:
 			if _timer <= 0.0:
 				_state = 0
 	# animate the blade
-	var target := ext_len if _state == 1 else 6.0
+	var target: float = ext_len if _state == 1 else 6.0
 	var rate := 620.0 * delta
 	if _len < target:
 		_len = minf(target, _len + rate)
