@@ -104,9 +104,11 @@ python3 tools/generate_kotlin_levels.py
 
 ## Known gaps (honest list)
 
-- **Not compiled in this repo’s sandbox** — it has no Java/Android SDK, so the
-  first Android Studio sync/build is the real compile test. The code was
-  reviewed statically; if Studio reports an error, paste it and it gets fixed.
+- **Compiled in Android Studio up to `:app:compileDebugKotlin`** (sync,
+  resources and manifest all pass — verified 2026-12-24 on the user's PC).
+  The first compile surfaced 4 errors (`paint.drawText/drawRect` in GameView
+  helpers, and `track.volume` property syntax in Sfx), fixed in the follow-up
+  commit. If your rebuild shows anything new, paste the `e:` lines.
 - Physics is a careful port (axis-separated AABB vs. the original threshold
   sweep). Edge cases (landing exactly on a blink tile as it turns off, riding
   a moving platform into a wall) behave sanely but were not play-tested on a
