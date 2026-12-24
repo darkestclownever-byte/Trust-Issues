@@ -78,7 +78,7 @@ object Sfx {
         try {
             val track = makeTrack(data.size * 2, AudioTrack.MODE_STATIC)
             track.write(data, 0, data.size)
-            track.volume = sfxVol
+            track.setVolume(sfxVol)
             track.play()
             val holdMs = (data.size * 1000L / SR) + 150L
             Handler(Looper.getMainLooper()).postDelayed({
@@ -116,7 +116,7 @@ object Sfx {
         try {
             val track = makeTrack(data.size * 2, AudioTrack.MODE_STREAM)
             droneTrack = track
-            track.volume = musicVol * 0.45f
+            track.setVolume(musicVol * 0.45f)
             track.play()
             droneRunning = true
             thread(start = true, isDaemon = true, name = "trust-drone") {

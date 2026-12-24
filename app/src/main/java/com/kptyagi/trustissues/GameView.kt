@@ -65,6 +65,13 @@ class GameView(context: Context) : View(context) {
 
     // paints (reused - no per-frame allocation in the hot path)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    // Canvas of the frame currently being drawn (set at the top of onDraw).
+    // Paint has no draw methods - drawing goes through Canvas - so the
+    // text()/fillRect() helpers use this instead of threading a Canvas
+    // parameter through every call site. All drawing happens on the UI
+    // thread inside onDraw, so a single field is safe here.
+    private var activeCanvas: Canvas? = null
     private val triPath = Path()
     private val fontMonoBold: Typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
     private val fontBold: Typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
@@ -373,14 +380,14 @@ class GameView(context: Context) : View(context) {
     private fun text(s: String, x: Float, y: Float, size: Float, color: Int,
                      align: Paint.Align = Paint.Align.CENTER, bold: Boolean = true, mono: Boolean = false) {
         cfg(color, size, align, bold, mono)
-        paint.drawText(s, x, y, paint)
+        activeCanvas?.drawText(s, x, y, paint)
     }
 
     private fun fillRect(x: Float, y: Float, w: Float, h: Float, color: Int) {
         paint.style = Paint.Style.FILL
         paint.color = color
         paint.alpha = 255
-        paint.drawRect(x, y, x + w, y + h, paint)
+        activeCanvas?.drawRect(x, y, x + w, y + h, paint)
     }
 
     private fun addBtn(id: String, label: String, x: Float, y: Float, w: Float, h: Float,
@@ -435,6 +442,7 @@ class GameView(context: Context) : View(context) {
         val vw = width.toFloat()
         val vh = height.toFloat()
         if (vw <= 0f || vh <= 0f) return
+        activeCanvas = canvas
         scaleF = min(vw / Cfg.LW, vh / Cfg.LH)
         offX = (vw - Cfg.LW * scaleF) / 2f
         offY = (vh - Cfg.LH * scaleF) / 2f
@@ -456,6 +464,7 @@ class GameView(context: Context) : View(context) {
 
         drawVignette(canvas)
         canvas.restore()
+        activeCanvas = null
     }
 
     private fun drawVignette(canvas: Canvas) {
