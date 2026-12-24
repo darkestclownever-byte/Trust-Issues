@@ -202,3 +202,16 @@ code/name and orientation are what matter and are set above.
   range (95px), so there is a safe bait distance. Learn it once, dash it forever.
 * The fake door's kill zone is only its lower 44px, so the intended line is
   a running jump *over* it — brutal the first time, trivial after.
+
+---
+
+## Native Android (Kotlin) version
+
+A complete native Android Studio project lives in [`android-app/`](android-app/):
+pure Kotlin + Android framework APIs (no Godot runtime, no third-party
+libraries), package `com.kptyagi.trustissues`. Open that folder in Android
+Studio and press Run. It ships the same 80 stages + secret stage with the
+same rules — except deceptive elements have **no visual tells** (fake spikes
+look real, fake doors are uncracked, hidden floors are invisible until
+landed on). See [`android-app/README.md`](android-app/README.md) for build
+instructions and the honest known-gaps list.
