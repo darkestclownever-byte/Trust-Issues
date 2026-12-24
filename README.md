@@ -210,8 +210,9 @@ code/name and orientation are what matter and are set above.
 The Android Studio Gradle project is at the **repository root** of this repo:
 `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `gradle/` and
 the `app/` module sit next to the Godot files. Open the **repo root folder**
-in Android Studio and press Run. Pure Kotlin + Android framework APIs (no
-Godot runtime, no third-party libraries), package `com.kptyagi.trustissues`.
+in Android Studio and press Run. Pure Kotlin game code (no Godot runtime;
+the only library dependency is the Google Mobile Ads SDK, wired with
+Google's official TEST ad IDs), package `com.kptyagi.trustissues`.
 It ships the same 80 stages + secret stage with the same rules — except
 deceptive elements have **no visual tells** (fake spikes look real, fake
 doors are uncracked, hidden floors are invisible until landed on). See

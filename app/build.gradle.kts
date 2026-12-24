@@ -36,7 +36,10 @@ android {
 }
 
 dependencies {
-    // Intentionally dependency-free: the whole game is drawn with android.graphics
-    // Canvas and touches only the framework API, so there is nothing to download
-    // besides the Android Gradle Plugin + Kotlin plugin.
+    // The game itself is framework-only (Canvas + AudioTrack). The single
+    // library dependency is Google Mobile Ads, wired with Google's official
+    // TEST ad IDs (see AndroidManifest.xml / GameView.kt) - replace with real
+    // AdMob IDs before publishing. This pulls AndroidX transitively, hence
+    // android.useAndroidX=true in gradle.properties.
+    implementation("com.google.android.gms:play-services-ads:23.1.0")
 }

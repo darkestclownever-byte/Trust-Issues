@@ -4,6 +4,7 @@ import android.app.Activity
 import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
+import com.google.android.gms.ads.MobileAds
 
 class MainActivity : Activity() {
 
@@ -11,6 +12,10 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Google Mobile Ads init on a background thread (TEST ids are wired
+        // in AndroidManifest.xml + GameView - replace before publishing).
+        Thread { MobileAds.initialize(this) {} }.start()
 
         window.setFlags(
             WindowManager.LayoutParams.FLAG_FULLSCREEN,

@@ -1,5 +1,6 @@
 package com.kptyagi.trustissues
 
+import android.app.Activity
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -11,6 +12,12 @@ import android.os.Looper
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
+import com.google.android.gms.ads.AdError
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.FullScreenContentCallback
+import com.google.android.gms.ads.LoadAdError
+import com.google.android.gms.ads.interstitial.InterstitialAd
+import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.max
@@ -72,6 +79,12 @@ class GameView(context: Context) : View(context) {
     // parameter through every call site. All drawing happens on the UI
     // thread inside onDraw, so a single field is safe here.
     private var activeCanvas: Canvas? = null
+
+    // ---- AdMob (Google official TEST ids - replace before publishing) ----
+    private val testInterstitialAdId = "ca-app-pub-3940256099942544/1033173712"
+    private var interstitialAd: InterstitialAd? = null
+    private var interstitialLoading = false
+    private var wasClearPending = false
     private val triPath = Path()
     private val fontMonoBold: Typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
     private val fontBold: Typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
@@ -95,6 +108,7 @@ class GameView(context: Context) : View(context) {
         selectedDoor = save.nextUnfinishedStage().first.coerceIn(1, 16)
         if (!save.isDoorUnlocked(selectedDoor)) selectedDoor = save.highestUnlockedDoor()
         Sfx.init(save.musicVolume, save.sfxVolume)
+        loadInterstitial()
     }
 
     fun resumeLoop() {
@@ -118,12 +132,69 @@ class GameView(context: Context) : View(context) {
         if (screen == Screen.GAME && !paused) {
             engine.update(dt)
         }
+        // Stage cleared and the next one just loaded (engine flips
+        // clearPending back to false in advanceAfterClear): interstitial
+        // moment. Skipped in race mode and on end panels.
+        val nowClear = engine.clearPending
+        if (wasClearPending && !nowClear && engine.panelMode == "" && !engine.race) {
+            showInterstitialIfReady()
+        }
+        wasClearPending = nowClear
         while (engine.soundQueue.isNotEmpty()) {
             val name = engine.soundQueue.removeAt(0)
             Sfx.play(name)
         }
         syncKeyboardFlags()
         invalidate()
+    }
+
+    // ------------------------------------------------------------ ads (AdMob)
+    private fun loadInterstitial() {
+        if (interstitialAd != null || interstitialLoading) return
+        val act = context as? Activity ?: return
+        interstitialLoading = true
+        InterstitialAd.load(
+            act, testInterstitialAdId, AdRequest.Builder().build(),
+            object : InterstitialAdLoadCallback() {
+                override fun onAdLoaded(ad: InterstitialAd) {
+                    interstitialAd = ad
+                    interstitialLoading = false
+                    ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+                        override fun onAdDismissedFullScreenContent() {
+                            paused = false
+                            loadInterstitial()
+                        }
+
+                        override fun onAdFailedToShowFullScreenContent(adError: AdError) {
+                            paused = false
+                            loadInterstitial()
+                        }
+                    }
+                }
+
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    interstitialAd = null
+                    interstitialLoading = false
+                }
+            }
+        )
+    }
+
+    private fun showInterstitialIfReady() {
+        val ad = interstitialAd
+        if (ad == null) {
+            loadInterstitial()
+            return
+        }
+        val act = context as? Activity ?: return
+        interstitialAd = null
+        paused = true
+        try {
+            ad.show(act)
+        } catch (e: Exception) {
+            paused = false
+            loadInterstitial()
+        }
     }
 
     // ------------------------------------------------------------ input

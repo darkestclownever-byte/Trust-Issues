@@ -9,7 +9,8 @@ Studio, let it sync, and press **Run ▶** (or Build → Build APK).
 > The Godot project in the repo root is the original PC/desktop version.
 > This Kotlin port shares the same level data (80 stages + secret) and the
 > same game rules, and targets Android (API 24+, landscape phones/tablets).
-> No Godot, no assets, no third-party libraries — pure framework APIs.
+> No Godot, no assets. The game code is pure framework APIs; the only
+> library dependency is the Google Mobile Ads SDK (wired with TEST IDs).
 
 ## Quick start (Android Studio)
 
@@ -102,7 +103,27 @@ python3 tools/generate_kotlin_levels.py
 > via the wrapper properties). If you want command-line builds, run
 > `gradle wrapper` once with any local Gradle, or just use the Run button.
 
+## Ads (AdMob — TEST IDs only)
+
+Google Mobile Ads is integrated with Google's official **test** IDs, so ads
+always fill with test creatives and earn nothing (safe during development):
+
+- App ID (in `app/src/main/AndroidManifest.xml`):
+  `ca-app-pub-3940256099942544~3347511713`
+- Interstitial unit (in `GameView.kt`):
+  `ca-app-pub-3940256099942544/1033173712` — shown when a stage clear
+  advances to the next stage (the game pauses behind it).
+
+Before publishing, create a real AdMob account/app and replace **both** IDs
+(search the codebase for `ca-app-pub-`). The SDK dependency is
+`com.google.android.gms:play-services-ads:23.1.0` in `app/build.gradle.kts`;
+`android.useAndroidX=true` is required for it.
+
 ## Known gaps (honest list)
+
+- **AdMob flow not runtime-verified yet** — wired with test IDs only; the
+  first run after this change is the test (clear stage 1 and the
+  interstitial should appear as you advance to stage 2).
 
 - **Compiled in Android Studio up to `:app:compileDebugKotlin`** (sync,
   resources and manifest all pass — verified 2026-12-24 on the user's PC).
