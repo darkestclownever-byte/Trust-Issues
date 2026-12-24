@@ -7,3 +7,14 @@ data_*/
 android/
 .DS_Store
 __pycache__/
+
+# Android / Gradle (native Kotlin app at repo root)
+*.iml
+.gradle/
+local.properties
+/.idea/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/

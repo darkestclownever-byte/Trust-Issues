@@ -1,8 +1,10 @@
 # Trust Issues — Native Android (Kotlin)
 
-The full game, rewritten natively in Kotlin for Android Studio. This folder is
-a complete, self-contained Gradle Android project. Open **`android-app/`** in
-Android Studio, let it sync, and press **Run ▶** (or Build → Build APK).
+The full game, rewritten natively in Kotlin for Android Studio. The Gradle
+Android project lives at the **repository root** (next to the Godot files):
+`settings.gradle.kts`, `build.gradle.kts`, `gradle.properties` and the `app/`
+module are all in the root folder. Open the **repo root folder** in Android
+Studio, let it sync, and press **Run ▶** (or Build → Build APK).
 
 > The Godot project in the repo root is the original PC/desktop version.
 > This Kotlin port shares the same level data (80 stages + secret) and the
@@ -11,7 +13,7 @@ Android Studio, let it sync, and press **Run ▶** (or Build → Build APK).
 
 ## Quick start (Android Studio)
 
-1. **File → Open** → select the `android-app` folder (the one with `settings.gradle.kts`).
+1. **File → Open** → select the **repository root folder** (the one containing `settings.gradle.kts` at its top level).
 2. Wait for Gradle sync. First sync downloads: AGP 8.5.2, Kotlin 2.0.20,
    Gradle 8.7 — needs internet once, then it works offline.
 3. Pick a device/emulator targeting **API 34**, hit **Run**.
@@ -22,7 +24,7 @@ Android SDK platform 34. `minSdk is 24 (Android 7)`.
 ## Command line (optional)
 
 ```bash
-cd android-app
+# run from the repository root folder:
 ./gradlew assembleDebug      # debug APK -> app/build/outputs/apk/debug/
 ./gradlew installDebug       # install on a connected device/emulator
 ./gradlew assembleRelease    # unsigned release APK (sign before publishing)
@@ -70,7 +72,7 @@ deceptive element is **indistinguishable** before it triggers:
 ## Project layout
 
 ```
-android-app/
+. (repository root — open THIS folder in Android Studio)
 ├── settings.gradle.kts          # plugin/dependency repositories, project name
 ├── build.gradle.kts             # AGP 8.5.2 + Kotlin 2.0.20 (versions)
 ├── gradle.properties

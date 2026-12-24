@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate android-app LevelData.kt from data/levels/levels.json.
+"""Generate app/.../LevelData.kt (repo-root Android project) from data/levels/levels.json.
 
 Same source of truth as the Godot game (tools/generate_levels.py maps,
 BFS-validated). Re-run after regenerating levels.json:
@@ -11,7 +11,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "data", "levels", "levels.json")
-DST = os.path.join(ROOT, "android-app", "app", "src", "main", "java",
+DST = os.path.join(ROOT, "app", "src", "main", "java",
                    "com", "kptyagi", "trustissues", "LevelData.kt")
 
 

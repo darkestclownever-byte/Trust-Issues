@@ -207,11 +207,13 @@ code/name and orientation are what matter and are set above.
 
 ## Native Android (Kotlin) version
 
-A complete native Android Studio project lives in [`android-app/`](android-app/):
-pure Kotlin + Android framework APIs (no Godot runtime, no third-party
-libraries), package `com.kptyagi.trustissues`. Open that folder in Android
-Studio and press Run. It ships the same 80 stages + secret stage with the
-same rules — except deceptive elements have **no visual tells** (fake spikes
-look real, fake doors are uncracked, hidden floors are invisible until
-landed on). See [`android-app/README.md`](android-app/README.md) for build
-instructions and the honest known-gaps list.
+The Android Studio Gradle project is at the **repository root** of this repo:
+`settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `gradle/` and
+the `app/` module sit next to the Godot files. Open the **repo root folder**
+in Android Studio and press Run. Pure Kotlin + Android framework APIs (no
+Godot runtime, no third-party libraries), package `com.kptyagi.trustissues`.
+It ships the same 80 stages + secret stage with the same rules — except
+deceptive elements have **no visual tells** (fake spikes look real, fake
+doors are uncracked, hidden floors are invisible until landed on). See
+[`ANDROID_BUILD.md`](ANDROID_BUILD.md) for build instructions and the honest
+known-gaps list.
